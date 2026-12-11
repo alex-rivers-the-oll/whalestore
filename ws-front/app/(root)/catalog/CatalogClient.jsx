@@ -3,6 +3,7 @@ import { compareModels } from '@/lib/model-order';
 import { cleanTitle } from '@/lib/titles';
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
+import { MessageCircle, Phone, Send } from 'lucide-react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import ProductCart from '@/components/shared/product-cart'
 import { formatMemory, formatDiagonal, memoryGb } from '@/lib/format-spec'
@@ -14,6 +15,7 @@ import { formatColorName } from '@/lib/utils'
 import SpecialOrderStrip from '@/components/shared/special-order-strip'
 import { matchesQuery } from '@/lib/search-translate'
 import useSiteSetting from '@/lib/use-site-setting'
+import { TELEGRAM_CONTACT_URL } from '@/lib/site-links'
 import { groupByProduct } from '@/lib/group-variants'
 import { ASUB } from '@/lib/accessories-data'
 import { useAccKinds } from '@/lib/use-acc-config'
@@ -847,6 +849,24 @@ export default function CatalogClient({
                         );
                     })}
                 </div>
+
+                {selectedCat === 'bu' && (
+                    <aside className="used-availability" aria-label="Уточнение наличия">
+                        <span className="used-availability-icon" aria-hidden="true"><MessageCircle size={22} strokeWidth={1.8} /></span>
+                        <div className="used-availability-copy">
+                            <h2>Уточните наличие перед заказом и оплатой</h2>
+                            <p>Напишите или позвоните нам — проверим устройство перед покупкой и забронируем его для вас.</p>
+                        </div>
+                        <div className="used-availability-actions">
+                            <a className="btn used-availability-action" href={TELEGRAM_CONTACT_URL} target="_blank" rel="noopener">
+                                <Send size={16} aria-hidden="true" /> Telegram
+                            </a>
+                            <a className="btn used-availability-action used-availability-call" href="tel:+79675368903">
+                                <Phone size={16} aria-hidden="true" /> Позвонить
+                            </a>
+                        </div>
+                    </aside>
+                )}
 
                 {/* Tabs of the section (subgroups from the admin) */}
                 {subTabs.length > 0 && (

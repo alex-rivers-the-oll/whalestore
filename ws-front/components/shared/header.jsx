@@ -2,12 +2,14 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { Phone, Send } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useSidebar } from '../store/use-sidebar'
 import { useProductStore } from '../store/use-product'
 import { useCompareStore } from '../store/use-compare'
 import { useFavoritesStore } from '../store/use-favorites'
 import { HOURS_TEXT } from '@/lib/site-hours'
+import { TELEGRAM_CONTACT_URL } from '@/lib/site-links'
 import useSections from '@/lib/use-sections'
 import { sectionName, sectionHidden } from '@/lib/sections'
 
@@ -74,6 +76,12 @@ const Header = () => {
                     </nav>
 
                     <div className="hdr-actions" style={{ marginLeft: 'auto' }}>
+                        <a className="icon-btn hdr-contact" href="tel:+79675368903" aria-label="Позвонить в магазин">
+                            <Phone size={18} strokeWidth={1.8} aria-hidden="true" />
+                        </a>
+                        <a className="icon-btn hdr-contact" href={TELEGRAM_CONTACT_URL} target="_blank" rel="noopener" aria-label="Написать магазину в Telegram">
+                            <Send size={18} strokeWidth={1.8} aria-hidden="true" />
+                        </a>
                         <button className="icon-btn search-top" aria-label="Поиск" onClick={() => setSearchOpen(!searchOpen)}>
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
                         </button>
@@ -88,9 +96,9 @@ const Header = () => {
                             <span className="badge-n" hidden={!mounted || !favCount}>{favCount}</span>
                         </Link>
 
-                        <Link href="/cart" className="cart-btn">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14l-1.5 12h-11z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
-                            <span className="lbl">Корзина</span> · <span suppressHydrationWarning>{mounted ? totalCount : 0}</span>
+                        <Link href="/cart" className="cart-btn" aria-label={`Корзина · ${mounted ? totalCount : 0}`}>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14l-1.5 12h-11z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
+                            <span className="lbl">Корзина</span><span className="cart-dot" aria-hidden="true">·</span><span suppressHydrationWarning>{mounted ? totalCount : 0}</span>
                         </Link>
                     </div>
                 </div>

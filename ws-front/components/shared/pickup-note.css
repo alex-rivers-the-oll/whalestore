@@ -1,9 +1,37 @@
-.pk-box{display:flex;gap:12px;margin:16px 0 4px;padding:14px 16px;border-radius:var(--r-s,14px);border:1px solid var(--sky,#B9CCFF);background:var(--surface)}
-.pk-ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}
-.pk-t{display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.45;min-width:0}
-.pk-t b{font-size:15px;font-weight:600;color:var(--ink)}
-.pk-t p{margin:0;color:var(--muted)}
-.pk-c{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px!important}
-.pk-c a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
-.pk-c span{display:inline-flex;align-items:center;gap:4px;color:var(--accent-ink);min-width:0}
-.pk-c svg{flex:none}
+.pk-box {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-radius: var(--r-s);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.pk-ic {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-ink);
+  color: #fff;
+}
+.pk-t { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+.pk-t h2 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2; }
+.pk-t p { margin: 0; font-size: 15px; line-height: 1.5; }
+.pk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 4px; }
+.pk-actions .btn { min-height: 44px; padding-inline: 16px; }
+.pk-phone.btn { font-size: 16px; }
+.pk-telegram.btn { border: 1px solid var(--line); color: var(--accent-ink); font-size: 14px; }
+.pk-telegram.btn:hover { background: var(--tile); }
+.pk-address { display: flex; align-items: baseline; gap: 6px; color: var(--muted); }
+.pk-address span { font-size: 13px; }
+.pk-address svg { flex: none; align-self: center; color: var(--accent-ink); }
+@media (max-width: 480px) {
+  .pk-box { gap: 10px; padding: 14px; }
+  .pk-ic { width: 36px; height: 36px; }
+  .pk-t h2 { font-size: 18px; }
+  .pk-t p { font-size: 14px; }
+}

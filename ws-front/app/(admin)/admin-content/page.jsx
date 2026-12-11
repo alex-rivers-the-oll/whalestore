@@ -15,7 +15,7 @@ function PickupCard() {
   )
   return (
     <Card title="Как забрать в магазине" right={<span className="tgl"><input type="checkbox" checked={p.on !== false} onChange={(e) => update(x => { x.on = e.target.checked }, true)} aria-label="Показывать блок «Как забрать в магазине»" /><i></i></span>}>
-      <p className="muted">Блок на странице товара под кнопками покупки. Телефон, адрес и часы здесь отдельные от «Контактов».</p>
+      <p className="muted">Блок на странице товара под статусом наличия. Телефон, адрес и часы здесь отдельные от «Контактов».</p>
       {f("title", "Заголовок")}{f("text", "Текст", true)}
       <div className="grid2">{f("phone", "Телефон")}{f("address", "Адрес")}{f("hours", "Часы работы")}</div>
     </Card>

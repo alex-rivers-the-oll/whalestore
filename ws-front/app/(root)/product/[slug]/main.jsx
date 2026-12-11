@@ -521,6 +521,7 @@ const Main = ({ data: item, initialVariantId, initialSimId }) => {
    const colorName = formatColorName(selectedColor?.name)
 
    const inStock = !!(selectedVariant?.isAvailable && (selectedVariant?.price > 0 ? true : (selectedVariant?.selectedSimType && selectedVariant?.selectedSimType?.price > 0)))
+   const isUsed = item?.isBt || /^б\s*\/?\s*у\s+/i.test(item?.title || '')
    const hasPrice = currentPrice > 0
 
    // payment-method prices: one formula for the whole site (lib/pricing.js)
@@ -694,8 +695,10 @@ const Main = ({ data: item, initialVariantId, initialSimId }) => {
                   <div className="p-top"><span className="brand">{brandName || 'Whale'}</span><RateLine reviews={feedback.reviews} loaded={feedback.loaded} /></div>
 
                   {inStock
-                     ? <span className="instock" style={{ color: 'var(--muted)' }}><i></i>В наличии в магазине на Бухарестской</span>
+                     ? <span className="instock" style={{ color: 'var(--muted)' }}><i></i>{isUsed ? 'В наличии в магазине на Бухарестской' : 'В наличии'}</span>
                      : <span className="instock so"><i></i>Под заказ · 3–4 дня</span>}
+
+                  <PickupBox isUsed={isUsed} telegramProduct={soWhat()} />
 
                   {colors.length > 0 && (
                      <div className="opt">
@@ -878,12 +881,9 @@ const Main = ({ data: item, initialVariantId, initialSimId }) => {
                      >{bars}{cmpMounted && inCompare ? 'В сравнении' : 'Сравнить'}</button>
                   </div>}
 
-                  {/* как забрать в магазине: заказ или звонок перед поездкой */}
-                  <PickupBox />
-
                   <ul className="facts">
                      <li>{icon(<><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="1.8" /><circle cx="17" cy="18" r="1.8" /></>)}{inStock ? <span><b>Сегодня по Санкт-Петербургу</b> — курьер от 690 ₽, по России — СДЭК</span> : <span><b>{so.days} + курьер по Санкт-Петербургу</b> — в день поступления, от 690 ₽; по России — СДЭК</span>}</li>
-                     <li>{icon(<><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" /></>)}{inStock ? <span><b>Самовывоз сегодня</b> — Бухарестская 94к1, бесплатно</span> : <span><b>{so.days} + самовывоз</b> — Бухарестская 94к1, бесплатно</span>}</li>
+                     <li>{icon(<><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" /></>)}{inStock ? <span><b>Самовывоз из магазина</b> — Бухарестская 94к1, бесплатно</span> : <span><b>{so.days} + самовывоз</b> — Бухарестская 94к1, бесплатно</span>}</li>
                      <li>{icon(<><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>)}<span><b>Гарантия 1 год</b> и собственный сервисный центр · <Link href="/warranty" className="link-u" style={{ fontSize: 'inherit', fontWeight: 500 }}>условия</Link></span></li>
                   </ul>
 
