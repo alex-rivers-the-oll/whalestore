@@ -24,6 +24,18 @@ function subscribeToHolidayEnd(onChange) {
     return () => clearTimeout(timer)
 }
 
+function observeHolidayHeight(banner) {
+    const style = banner.parentElement.style
+    const update = () => style.setProperty('--holiday-height', banner.getBoundingClientRect().height + 'px')
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(banner)
+    return () => {
+        observer.disconnect()
+        style.removeProperty('--holiday-height')
+    }
+}
+
 const Header = () => {
     const holiday = useSyncExternalStore(subscribeToHolidayEnd, () => Date.now() < holidayEnd, () => false)
     const { totalCount } = useProductStore()
@@ -48,7 +60,7 @@ const Header = () => {
     return (
         <>
             {holiday && (
-                <aside className="ws-holiday">
+                <aside ref={observeHolidayHeight} className="ws-holiday">
                     <strong><Snowflake size={19} aria-hidden="true" />Режим работы в праздники</strong>
                     <span>31 декабря <b>10:00–16:00</b></span>
                     <span>1 января <b>выходной</b></span>

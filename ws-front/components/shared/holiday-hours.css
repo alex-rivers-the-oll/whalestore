@@ -1,4 +1,8 @@
 .ws-holiday {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 51;
+    flex-shrink: 0;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -47,4 +51,18 @@
     .ws-holiday span:not(:last-child) { flex-direction: column; gap: 4px; }
     .ws-holiday span:nth-of-type(2) { border-left: 1px solid #12345538; }
     .ws-holiday b { font-size: 14px; padding-inline: 14px; }
+}
+
+/* Keep the navigation and sticky page controls below the holiday hours. */
+.ws-holiday ~ header.site {
+    top: calc(env(safe-area-inset-top, 0px) + var(--holiday-height, 0px)) !important;
+}
+.ws-holiday ~ main .ptabs {
+    top: calc(var(--holiday-height, 0px) + 80px);
+}
+.ws-holiday ~ main :is(.summary, .acc-nav, .pk-side) {
+    top: calc(var(--holiday-height, 0px) + 110px);
+}
+.ws-holiday ~ main :is(.lg-side, .rp-art-w, .acc-filters) {
+    top: calc(var(--holiday-height, 0px) + 96px);
 }
