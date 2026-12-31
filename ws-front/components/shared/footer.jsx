@@ -4,14 +4,13 @@ import Link from 'next/link'
 import Image from 'next/image'
 
 import { SKYLINE_SVG } from './skyline-svg'
-import { useStores } from '@/components/shared/stores-provider'
+import { HOURS_TEXT } from '@/lib/site-hours'
 import { MAX_URL } from '@/lib/site-links'
 import useSections from '@/lib/use-sections'
 import { shownSections, catHref } from '@/lib/sections'
 import { PRICE_NOTICE } from '@/components/shared/site-notices'
 
 const Footer = () => {
-    const { points, commonHours } = useStores()
     const sections = useSections() // the catalog list follows the admin («Разделы и подгруппы»)
     return (
         <footer>
@@ -29,10 +28,11 @@ const Footer = () => {
                 <div className="f-cols">
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                         <Image src="/logo-4.png" alt="Вэйлстор" width={142} height={40} className="logo-img" style={{ alignSelf: 'flex-start', width: 'auto', height: 40, objectFit: 'contain' }} />
-                        {points.map(p => <Link key={p.id} className="addr-link" href={p.map} target="_blank" rel="noopener">
-                            {p.address} · м. {p.metro}{!commonHours && ' · ' + p.hours}
-                        </Link>)}
-                        {commonHours && <span className="f-hours">{commonHours}</span>}
+                        <Link className="addr-link" href="https://yandex.ru/maps/2/saint-petersburg/?pt=30.391443,59.861169&z=17&l=map" target="_blank" rel="noopener">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+                            Санкт-Петербург, Бухарестская 94к1
+                        </Link>
+                        <span className="f-hours">{HOURS_TEXT}</span>
                         <div className="soc">
                             <Link href="https://t.me/whalestoreru" target="_blank" rel="noopener">Telegram</Link>
                             <Link href="https://wa.me/79675368903" target="_blank" rel="noopener">WhatsApp</Link>

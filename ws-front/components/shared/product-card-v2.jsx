@@ -1,5 +1,4 @@
 "use client"
-import PickupChoice from '@/components/shared/pickup-choice'
 import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
 import CustomImage from './image'
@@ -341,7 +340,6 @@ export default function ProductCardV2({ product }) {
                 <Link href={productHref} className="nm">
                     {displayTitle}
                 </Link>
-                <PickupChoice compact />
 
                 {shortSpecs && <div className="sh">{shortSpecs}</div>}
 

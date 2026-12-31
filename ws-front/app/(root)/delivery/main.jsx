@@ -1,13 +1,12 @@
 "use client"
-import StoreOpening from '../_components/store-opening'
-import PickupChoice from '@/components/shared/pickup-choice'
 import Link from 'next/link'
 import React, { useState } from 'react'
 import { skyline } from '@/lib/skyline'
 import { formatRub, payMethod, payPrice, halvaMonthly } from '@/lib/pricing'
 import usePayConfig from '@/lib/use-pay-config'
-import { useStores } from '@/components/shared/stores-provider'
+import { HOURS_INLINE } from '@/lib/site-hours'
 
+const MAPURL = 'https://yandex.ru/maps/2/saint-petersburg/?pt=30.391443,59.861169&z=17&l=map'
 
 const svg = (d, size = 22, sw = 1.7) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -28,10 +27,13 @@ const IC = {
     halva: svg(<><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3" /></>),
 }
 
+const PIN = (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" /></svg>
+)
 
 const WAYS = [
     { k: 'courier', t: 'Курьер по Санкт-Петербургу', s: 'В день заказа · от 690 ₽', d: ['Привезём в течение дня или к удобному времени.', 'Перед оплатой можно осмотреть и проверить технику.', 'Оплата при получении: наличными, картой или по QR-коду.'] },
-    { k: 'pickup', t: 'Самовывоз', s: 'Бесплатно · из магазина', d: ['Менеджер свяжется с вами и забронирует товар в выбранном магазине.'] },
+    { k: 'pickup', t: 'Самовывоз', s: 'Бесплатно · из магазина', d: ['Санкт-Петербург, Бухарестская 94к1, м. Проспект Славы.', 'Отложим товар после подтверждения заказа — заберёте, когда удобно.', `Часы работы: ${HOURS_INLINE}.`], map: true },
     { k: 'box', t: 'СДЭК', s: 'По России · по тарифу СДЭК', d: ['Отправляем в день заказа, если товар в наличии.', 'Трек-номер для отслеживания и страховка по желанию.', 'Доставка оплачивается отдельно по тарифу службы.'] },
     { k: 'mail', t: 'Почта России', s: 'По России · по тарифу Почты', d: ['Отправка после подтверждения заказа.', 'Трек-номер для отслеживания посылки.'] },
     { k: 'box', t: 'Boxberry и транспортные компании', s: 'По России · по тарифу службы', d: ['Подберём удобный пункт выдачи или ТК для вашего города.'] },
@@ -64,7 +66,6 @@ const Main = ({ express = null }) => {
     const PAYS = payListFor(payCfg)
     const [open, setOpen] = useState(0) // courier is expanded by default, as in v2.html
     // express delivery sits after the courier and only when the admin has it switched on (see lib/delivery-express.js)
-    const { count } = useStores()
     const ways = express ? [WAYS[0], express, ...WAYS.slice(1)] : WAYS
 
     return (
@@ -99,12 +100,12 @@ const Main = ({ express = null }) => {
                                 <div key={i} className={`acc-i${on ? ' open' : ''}`}>
                                     <button className="acc-h" onClick={() => setOpen(on ? -1 : i)} aria-expanded={on} aria-controls={`dlv-${i}`} type="button">
                                         <span className="acc-ic">{IC[w.k]}</span>
-                                        <span className="acc-t"><b>{w.t}</b><small>{w.k === 'pickup' && !count ? 'Временно недоступен' : w.s}</small></span>
+                                        <span className="acc-t"><b>{w.t}</b><small>{w.s}</small></span>
                                         <svg className="acc-ch" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                                     </button>
                                     <div className="acc-b" id={`dlv-${i}`} hidden={!on}>
-                                        <ul>{(w.k === 'pickup' && !count ? [] : w.d).map((x, j) => <li key={j}>{x}</li>)}</ul>
-                                        {w.k === 'pickup' && <><StoreOpening /><PickupChoice /></>}
+                                        <ul>{w.d.map((x, j) => <li key={j}>{x}</li>)}</ul>
+                                        {w.map && <a className="addr-link dark" href={MAPURL} target="_blank" rel="noopener noreferrer">{PIN}Открыть на карте</a>}
                                     </div>
                                 </div>
                             )

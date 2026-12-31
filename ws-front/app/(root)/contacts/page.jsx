@@ -1,9 +1,15 @@
-import { StoreContacts } from '@/components/shared/stores-provider'
 import Link from 'next/link'
 import MapBlock from '../_components/map-block'
-import { readStores } from '@/lib/store-server'
+import { HOURS_INLINE } from '@/lib/site-hours'
 import { MAX_URL } from '@/lib/site-links'
 import { pageMeta } from '@/lib/seo-server'
+
+const baseMeta = {
+    title: 'Контакты магазина Whale store в Санкт-Петербурге',
+    description: `Контакты Whale store: Санкт-Петербург, Бухарестская 94к1, м. Проспект Славы, ${HOURS_INLINE}. Телефон +7 (967) 536-89-03, Telegram, WhatsApp.`,
+}
+
+const MAPURL = 'https://yandex.ru/maps/2/saint-petersburg/?pt=30.391443,59.861169&z=17&l=map'
 
 const ico = (d) => (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -26,8 +32,9 @@ const page = () => (
             <div className="ct-g">
                 <div className="ct">
                     <span className="pc-ic">{ico(<><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" /></>)}</span>
-                    <b>Магазины</b>
-                    <StoreContacts />
+                    <b>Магазин</b>
+                    <a className="addr-link dark" href={MAPURL} target="_blank" rel="noopener noreferrer">Санкт-Петербург, Бухарестская 94к1</a>
+                    <span className="muted">м. Проспект Славы · {HOURS_INLINE}</span>
                 </div>
 
                 <div className="ct">
@@ -60,11 +67,4 @@ const page = () => (
 export default page
 
 // the admin «SEO» → «Страницы» wins over the template above
-export async function generateMetadata() {
-    const { points, commonHours } = await readStores()
-    const addresses = points.map(p => p.address + ' (м. ' + p.metro + ')').join(' и ')
-    return pageMeta('contacts', {
-        title: 'Контакты магазинов Whale Store в Санкт-Петербурге',
-        description: ['Магазины Whale Store в Санкт-Петербурге', addresses, commonHours, '+7 (967) 536-89-03'].filter(Boolean).join('. '),
-    }, '/contacts')
-}
+export const generateMetadata = () => pageMeta('contacts', baseMeta, '/contacts')

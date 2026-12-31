@@ -1,4 +1,3 @@
-import { applyPickup } from '../settings/stores';
 import { BadRequestException, HttpException, HttpStatus, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from 'src/prisma.service';
 import { ChatMessageDto, CreateLeadDto, UpdateLeadStatusDto } from './dto/create-lead.dto';
@@ -97,9 +96,6 @@ export class LeadService implements OnModuleInit, OnModuleDestroy {
 
     // сумму заказа проверяем по ценам из базы: до списания промокода
     const payload: any = { ...((dto.payload as any) || {}) };
-    if (isOrder && payload.deltype === 'pickup') {
-      applyPickup(dto, payload, await this.settings.get('stores', null, true));
-    }
     const goods = isOrder ? await this.verifyOrderTotal(dto, payload) : null;
 
     // промокод: проверяем и списываем до создания заявки

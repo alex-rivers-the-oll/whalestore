@@ -1,5 +1,4 @@
 "use client"
-import PickupChoice from '@/components/shared/pickup-choice'
 import React, { useState } from 'react'
 import Saved, { CartMob, Saved2 } from './saved'
 import { styles } from '../helpers/helpers'
@@ -362,7 +361,6 @@ const ProductCart = ({ item }) => {
                 <Link href={`/product/${item?.slug}`} className="nm">
                     {fullTitle}
                 </Link>
-                <PickupChoice compact />
 
                 {/* Specs with color dot */}
                 {grouped ? (

@@ -5,7 +5,6 @@ import React from 'react'
 import { axiosClient } from '@/http/axios'
 import { burgundyIphone18Pro, accessoryPhoto } from '@/lib/category-photo'
 import { slimProduct, brandCounts } from '@/lib/slim-product'
-import NevskyBanner from './_components/nevsky-banner'
 import Hero from './_components/hero'
 import { cheapestOffer } from '@/lib/pricing'
 import { getStaticAcc } from '@/lib/static-acc'
@@ -34,7 +33,7 @@ const MapBlock = dynamic(() => import('./_components/map-block'))
 
 const baseMeta = {
   title: 'Магазин техники Apple и электроники в Санкт-Петербурге | Whale Store',
-  description: 'Оригинальные iPhone, Samsung, MacBook и AirPods в Санкт-Петербурге: гарантия 1 год, трейд-ин, рассрочка 0-0-36. Самовывоз в магазинах Санкт-Петербурга.',
+  description: 'Оригинальные iPhone, Samsung, MacBook и AirPods в Санкт-Петербурге: гарантия 1 год, трейд-ин, рассрочка 0-0-36. Самовывоз сегодня на Бухарестской 94к1.',
 }
 
 // the admin «SEO» → «Главная» wins over the template above
@@ -44,6 +43,8 @@ const getData = async () => {
   try {
     const [
       { data },
+      { data: blog },
+      { data: banner },
       smartphonesRes,
       accessoriesRes,
       faqRes,
@@ -51,7 +52,9 @@ const getData = async () => {
       statics,
       ...photoRes
     ] = await Promise.all([
-      axiosClient.get('/filtr/best-offers', { timeout: 10000 }).catch(() => ({ data: null })),
+      axiosClient.get(`/filtr/best-offers`),
+      axiosClient.get('/blog/all/1/3'),
+      axiosClient.get('/banner'),
       axiosClient.get('/product/category/slug/smartfony/1/500').catch(() => ({ data: { data: [] } })),
       axiosClient.get('/product/category/slug/aksessuary/1/8').catch(() => ({ data: { data: [] } })),
       axiosClient.get('/settings/public/faq').catch(() => ({ data: [] })), // answers from the admin («FAQ»)
@@ -78,6 +81,8 @@ const getData = async () => {
 
     return {
       data,
+      blog,
+      banner,
       smartphones,
       accessories,
       statics,
@@ -87,9 +92,11 @@ const getData = async () => {
       slides
     }
   } catch (error) {
-    console.warn('Home data unavailable:', error?.code || error?.name)
+    console.log(error)
     return {
       data: null,
+      blog: null,
+      banner: null,
       smartphones: [],
       accessories: [],
       statics: [],
@@ -126,7 +133,7 @@ const isSmartphone = (p) => {
 };
 
 const Home = async () => {
-  const { data, smartphones, accessories, statics, faq, photoLists, home, slides } = await getData()
+  const { data, blog, banner, smartphones, accessories, statics, faq, photoLists, home, slides } = await getData()
   const catPhotos = Object.fromEntries(Object.entries(photoLists).map(([k, list]) => [k, photoOf(list)]).filter(([, v]) => v))
   const burgundy = burgundyIphone18Pro(smartphones)
   if (burgundy) catPhotos.smartfony = burgundy // the big tile: iPhone 18 Pro, Burgundy
@@ -208,8 +215,7 @@ const Home = async () => {
         dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }}
       />
       {faqMarkup && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqMarkup) }} />}
-      <NevskyBanner />
-      <Hero featured={featured} slides={carouselEnabled(home) ? slides : []} auto={home?.carousel?.auto !== false} />
+      <Hero banner={banner} featured={featured} slides={carouselEnabled(home) ? slides : []} auto={home?.carousel?.auto !== false} />
 
       <div className="wrap stack">
         {blocks.map(b => <React.Fragment key={b.key}>{b.node}</React.Fragment>)}

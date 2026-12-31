@@ -22,20 +22,10 @@ test('no page or component writes the hours by hand any more (they all come from
 
 test('the places that show the hours import them, and the LocalBusiness JSON-LD carries openingHours', () => {
   const file = (p) => readFileSync(join(root, p), 'utf8')
-  assert.match(file('lib/store-config.mjs'), /hours: p\?\.hours \|\| .*NEVSKY_HOURS : HOURS_TEXT/)
-  for (const p of ['components/shared/store-strip.jsx', 'components/shared/store-picker.jsx',
-    'app/(root)/_components/nevsky-banner.jsx', 'app/(root)/_components/nevsky-map.jsx',
-    'components/shared/footer.jsx', 'app/(root)/_components/map-block.jsx']) {
-    assert.match(file(p), /useStores\(\)/, p)
-    assert.match(file(p), /\{(?:point|p)\.hours\}|\{commonHours\}/, p)
-  }
-  assert.match(file('app/(root)/contacts/page.jsx'), /commonHours.*await readStores/)
-  assert.match(file('app/(root)/delivery/main.jsx'), /<PickupChoice/)
-  for (const [p, name] of [['app/(root)/warranty/main.jsx', 'HOURS_TEXT'], ['app/(root)/repair/RepairClient.jsx', 'HOURS_INLINE']]) {
+  for (const [p, name] of [['components/shared/header.jsx', 'HOURS_TEXT'], ['components/shared/footer.jsx', 'HOURS_TEXT'], ['app/(root)/_components/map-block.jsx', 'HOURS_TEXT'], ['app/(root)/delivery/main.jsx', 'HOURS_INLINE'], ['app/(root)/contacts/page.jsx', 'HOURS_INLINE'], ['app/(root)/warranty/main.jsx', 'HOURS_TEXT'], ['app/(root)/repair/RepairClient.jsx', 'HOURS_INLINE']]) {
     const src = file(p)
     assert.match(src, /from '@\/lib\/site-hours'/, p)
     assert.ok((src.match(new RegExp(`\\{${name}\\}|\\$\\{${name}\\}`, 'g')) || []).length >= 1, `${p} uses ${name}`)
   }
-  assert.match(file('app/(root)/layout.jsx'), /storeSchema\(stores.points/)
-  assert.match(file('lib/store-config.mjs'), /openingHours: OPENING_HOURS_SCHEMA/)
+  assert.match(file('app/(root)/layout.jsx'), /"openingHours": OPENING_HOURS_SCHEMA/)
 })
