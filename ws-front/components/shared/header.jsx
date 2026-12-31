@@ -1,8 +1,8 @@
 "use client"
-import React, { useState } from 'react'
+import React, { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Phone, Send } from 'lucide-react'
+import { Phone, Send, Snowflake } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useSidebar } from '../store/use-sidebar'
 import { useProductStore } from '../store/use-product'
@@ -13,7 +13,19 @@ import { TELEGRAM_CONTACT_URL } from '@/lib/site-links'
 import useSections from '@/lib/use-sections'
 import { sectionName, sectionHidden } from '@/lib/sections'
 
+import './holiday-hours.css'
+
+const holidayEnd = Date.parse('2027-01-02T00:00:00+03:00')
+
+function subscribeToHolidayEnd(onChange) {
+    const remaining = holidayEnd - Date.now()
+    if (remaining <= 0) return
+    const timer = setTimeout(onChange, remaining)
+    return () => clearTimeout(timer)
+}
+
 const Header = () => {
+    const holiday = useSyncExternalStore(subscribeToHolidayEnd, () => Date.now() < holidayEnd, () => false)
     const { totalCount } = useProductStore()
     const cmpCount = useCompareStore(s => s.items.length)
     const favCount = useFavoritesStore(s => s.items.length)
@@ -35,6 +47,14 @@ const Header = () => {
 
     return (
         <>
+            {holiday && (
+                <aside className="ws-holiday">
+                    <strong><Snowflake size={19} aria-hidden="true" />Режим работы в праздники</strong>
+                    <span>31 декабря <b>10:00–16:00</b></span>
+                    <span>1 января <b>выходной</b></span>
+                    <span>Со 2 января — по обычному графику</span>
+                </aside>
+            )}
             <div className="topinfo">
                 <div className="wrap">
                     <span style={{ display: 'flex', gap: '6px 24px', flexWrap: 'wrap' }}>
@@ -42,7 +62,7 @@ const Header = () => {
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" /></svg>
                         Санкт-Петербург · Бухарестская 94к1 · м. Проспект Славы
                     </Link>
-                    <span className="top-hours">{HOURS_TEXT}</span>
+                    {!holiday && <span className="top-hours">{HOURS_TEXT}</span>}
                     </span>
                     <span style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
                         <span>Купите сейчас — платите потом · Халва 0-0-36</span>
