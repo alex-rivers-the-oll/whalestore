@@ -1,25 +1,31 @@
 "use client"
+import StoreActions from '@/components/shared/store-actions'
+import NevskyMap from './nevsky-map'
 import React from 'react'
-import { HOURS_TEXT } from '@/lib/site-hours'
+import { useStores } from '@/components/shared/stores-provider'
 
 export default function MapBlock() {
-    const yaPt = "https://yandex.ru/maps/2/saint-petersburg/?pt=30.391443,59.861169&z=17&l=map"
-    const yaWalk = "https://yandex.ru/maps/2/saint-petersburg/?rtext=~59.861169,30.391443&rtt=pd"
-    const yaCar = "https://yandex.ru/maps/2/saint-petersburg/?rtext=~59.861169,30.391443&rtt=auto"
-    const yaMt = "https://yandex.ru/maps/2/saint-petersburg/?rtext=~59.861169,30.391443&rtt=mt"
-    const gm = "https://www.google.com/maps/dir/?api=1&destination=59.861169,30.391443"
+    const { points } = useStores()
+    const point = points.find(p => p.id === 'bukharest')
+    const yaPt = point.map
+    const dest = point.original ? '59.861169,30.391443' : encodeURIComponent('Санкт-Петербург, ' + point.address)
+    const route = 'https://yandex.ru/maps/2/saint-petersburg/?rtext=~' + dest + '&rtt='
+    const yaWalk = route + 'pd'
+    const yaCar = route + 'auto'
+    const yaMt = route + 'mt'
+    const gm = 'https://www.google.com/maps/dir/?api=1&destination=' + dest
 
     return (
         <section className="section" id="map">
             <div className="sec-head">
                 <div>
-                    <span className="eyebrow">Бухарестская 94к1</span>
+                    <span className="eyebrow">{point.address}</span>
                     <h2>Как нас найти</h2>
                 </div>
                 <a className="link-u" href={yaPt} target="_blank" rel="noopener noreferrer">Открыть на карте</a>
             </div>
             <div className="map-grid">
-                <a
+                {!point.original ? <iframe title={point.address} src={point.widget} loading="lazy" style={{width: '100%', minHeight: 320, border: 0}} /> : <a
                     className="map-art"
                     href={yaPt}
                     target="_blank"
@@ -70,14 +76,16 @@ export default function MapBlock() {
                         Открыть в Яндекс Картах
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
                     </span>
-                </a>
+                </a>}
                 <div className="map-info">
                     <div className="box">
-                        <a href={yaPt} target="_blank" rel="noopener noreferrer" className="addr-big">Санкт-Петербург, Бухарестская ул., 94к1</a>
-                        <span style={{ color: 'var(--muted)' }}>Ближайшее метро — Проспект Славы. От станции идите по Бухарестской улице на север, магазин по ходу движения.</span>
-                        <span style={{ fontWeight: 600 }}>{HOURS_TEXT}</span>
+                        <a href={yaPt} target="_blank" rel="noopener noreferrer" className="addr-big">Санкт-Петербург, {point.address}</a>
+                        <span style={{ color: 'var(--muted)' }}>Ближайшее метро — {point.metro}. {point.note || (point.original && 'От станции идите по Бухарестской улице на север, магазин по ходу движения.')}</span>
+                        <span style={{ fontWeight: 600 }}>{point.hours}</span>
+                        {!point.active && <small>Самовывоз временно недоступен</small>}
                         <span style={{ userSelect: 'all', fontWeight: 600 }}>+7 (967) 536-89-03</span>
                     </div>
+                    <StoreActions point={point} />
                     <b style={{ fontSize: '15px', marginTop: '4px' }}>Построить маршрут</b>
                     <div className="route-btns">
                         <a className="btn btn-accent" href={yaWalk} target="_blank" rel="noopener noreferrer">
@@ -98,6 +106,7 @@ export default function MapBlock() {
                     </span>
                 </div>
             </div>
+            <NevskyMap />
         </section>
     )
 }

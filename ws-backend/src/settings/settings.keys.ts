@@ -14,6 +14,7 @@ export const SETTING_KEYS: Record<string, { section: string; public: boolean }> 
   acckinds: { section: 'acc', public: true },      // виды внутри типа аксессуара: { kinds: [{ id, sub, name }] }
   accphones: { section: 'acc', public: true },     // телефоны для подбора аксессуаров: { phones: [[ключ, название]] }
   so: { section: 'content', public: true },        // «привезти под заказ»: срок и предоплата
+  stores: { section: 'content', public: true },
   pickup: { section: 'content', public: true },    // блок «Как забрать в магазине» на странице товара
   tg: { section: 'tg', public: false },            // прайсы из Telegram (токен!)
   notify: { section: 'notify', public: false },    // Telegram-уведомления о заявках (токен!)

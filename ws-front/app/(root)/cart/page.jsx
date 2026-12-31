@@ -1,4 +1,5 @@
 "use client"
+import PickupChoice from '@/components/shared/pickup-choice'
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -129,6 +130,7 @@ const CartPage = () => {
                                     </Link>
                                     <div className="mid">
                                         <Link href={`/product/${p.slug}`} className="nm" style={{ fontWeight: 600, fontSize: 17 }}>{cleanTitle(p.title)}</Link>
+                                        <PickupChoice compact />
                                         <span style={{ fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
                                             {hex && <i style={{ width: 12, height: 12, borderRadius: 6, background: hex, boxShadow: 'inset 0 0 0 1px rgba(11,18,32,.2)' }}></i>}
                                             {lineLabel(l)}
@@ -182,6 +184,7 @@ const CartPage = () => {
                         ))}
                         {promoOff > 0 && <div className="sum-row" style={{ color: 'var(--muted)' }}><span>Промокод {applied.code}</span><span>−{rub(promoOff)}</span></div>}
                         <div className="sum-row" style={{ color: 'var(--muted)' }}><span>Самовывоз</span><span>Бесплатно</span></div>
+                        <small className="muted">Магазин для самовывоза можно выбрать при оформлении заказа.</small>
                         <div className="sum-row" style={{ color: 'var(--muted)' }}><span>Курьер по СПб</span><span>{dlvCost(DLV.courier || Object.values(DLV)[0])}</span></div>
                         <PromoBox sum={total} />
                         <div className="sum-row" style={{ alignItems: 'baseline', borderTop: '1px solid var(--line)', paddingTop: 14 }}>

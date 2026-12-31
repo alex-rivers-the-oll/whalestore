@@ -42,7 +42,7 @@ export default function Category({ photos = {} }) {
                 <Link href="/catalog" className="link-u">Все категории</Link>
             </div>
             <div className="bento">
-                <Link href="/catalog/iphone" className={`cat big${photos['smartfony'] ? ' has-photo' : ''}`}>
+                <Link href="/catalog/smartfony" className={`cat big${photos['smartfony'] ? ' has-photo' : ''}`}>
                     <span className="name">Смартфоны<span className="sub">iPhone, Samsung, Google Pixel</span></span>
                     <svg className="art" style={{ right: '8px', bottom: '-40px' }} width="300" height="380" viewBox="0 0 300 380" aria-hidden="true">
                         <defs>

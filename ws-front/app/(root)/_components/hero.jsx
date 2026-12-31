@@ -25,7 +25,7 @@ const describe = (p) => {
 }
 
 // the first screen shows the carousel (several products, set in «Витрина и порядок») when there is one; otherwise the single «Баннер на главной» product
-export default function Hero({ banner, featured, slides = [], auto = true }) {
+export default function Hero({ featured, slides = [], auto = true }) {
     const count = slides.length
     const [index, setIndex] = useState(0)
     const [hover, setHover] = useState(false)
@@ -52,7 +52,7 @@ export default function Hero({ banner, featured, slides = [], auto = true }) {
                     {shown && (
                         <Link href={href} className="new-pill">
                             <span className="tag">Новинка</span>
-                            <span className="np-t">{shown.title} уже в Whale Store</span>
+                            <span className="np-t">{shown.title} уже в Вэйл Стор</span>
                             <span className="np-a">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                             </span>
@@ -85,7 +85,7 @@ export default function Hero({ banner, featured, slides = [], auto = true }) {
                 <div className={`hero-wrap${playing ? ' is-playing' : ''}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
                     onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
                     onTouchEnd={(e) => { if (touchX != null && count > 1) { const d = e.changedTouches[0].clientX - touchX; if (Math.abs(d) > 40) go(index + (d < 0 ? 1 : -1)) } setTouchX(null) }}
-                    role={count > 1 ? 'group' : undefined} aria-roledescription={count > 1 ? 'carousel' : undefined} aria-label={count > 1 ? 'Новинки Whale Store' : undefined}>
+                    role={count > 1 ? 'group' : undefined} aria-roledescription={count > 1 ? 'carousel' : undefined} aria-label={count > 1 ? 'Новинки Вэйл Стор' : undefined}>
                 <Link key={slide ? slide.id : 'one'} href={href} className={`hero-show${slide ? ' hero-fade' : ''}`} aria-label={shown.title} style={{ color: 'inherit', textDecoration: 'none' }}>
                     <div style={{ position: 'relative' }}>
                         {photo ? (
@@ -117,7 +117,7 @@ export default function Hero({ banner, featured, slides = [], auto = true }) {
                         )}
                     </div>
                     <div className="top">
-                        <span className="chip-acc">{slide ? (slide.color || 'Whale Store') : `Новинка ${new Date().getFullYear()}`}</span>
+                        <span className="chip-acc">{slide ? (slide.color || 'Вэйл Стор') : `Новинка ${new Date().getFullYear()}`}</span>
                         <span className="instock"><i style={{ backgroundColor: 'var(--ok)' }}></i>В наличии</span>
                     </div>
                     <div className="price-card">

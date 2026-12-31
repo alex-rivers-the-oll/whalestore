@@ -26,7 +26,7 @@ export async function generateMetadata({ params }) {
     const name = cat.name || slug
     const base = {
         title: `${name} в Санкт-Петербурге — купить в Whale Store`,
-        description: `${name} в Санкт-Петербурге: оригинал, гарантия 1 год, трейд-ин и рассрочка 0-0-36. Самовывоз сегодня на Бухарестской 94к1 или доставка по СПб и России.`,
+        description: `${name} в Санкт-Петербурге: оригинал, гарантия 1 год, трейд-ин и рассрочка 0-0-36. Самовывоз из магазина или доставка по СПб и России.`,
     }
     // the admin «SEO» → «Категории» wins over the template above
     return withSeo(applyOverride(base, await categorySeo(slug)), `/catalog/${slug}`)

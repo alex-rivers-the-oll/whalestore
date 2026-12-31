@@ -1,4 +1,5 @@
 "use client"
+import PickupChoice from '@/components/shared/pickup-choice'
 import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { axiosClient, NEXT_PUBLIC_URL } from '@/http/axios'
@@ -207,6 +208,7 @@ export default function CompareClient() {
                                                     {img && <img src={img} alt={i.title} style={{ mixBlendMode: 'multiply' }} />}
                                                 </Link>
                                                 <Link href={`/product/${i.slug}${i.variantId ? `?variant=${i.variantId}${i.simTypeId ? `&sim=${i.simTypeId}` : ''}` : ''}`} className="nm">{i.title}</Link>
+                                                <PickupChoice compact />
                                                 {p && (
                                                     <button className="btn btn-accent sm" onClick={() => handleAdd(c)} type="button">
                                                         {inCart(c) ? 'В корзине' : 'В корзину'}

@@ -106,4 +106,19 @@ d('AppModule on a real database: site user vs administrator', () => {
     const adminToken = (await adminLogin()).access_token;
     expect((await http().patch('/api/users').set('Cookie', `access_token=${adminToken}`).send({ firstName: 'A' })).status).toBe(401);
   });
+
+  it('saves two pickup points and exposes only validated public fields', async () => {
+    const token = (await adminLogin()).access_token;
+    const value = {
+      title: 'Вэйл Стор', banner: false,
+      points: ['bukharest', 'nevsky'].map(id => ({
+        id, active: id === 'nevsky', address: 'Магазин ' + id, metro: 'Метро', hours: 'Ежедневно', note: '',
+      })),
+    };
+    const save = (data: unknown) => http().put('/api/settings/stores').set(bearer(token)).send({ value: data });
+    await save({ ...value, extra: 'internal' }).expect(200);
+    await save({ ...value, points: [value.points[0]] }).expect(400);
+    const result = await http().get('/api/settings/public/stores').expect(200);
+    expect(result.body).toEqual(value);
+  });
 });

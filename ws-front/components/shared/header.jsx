@@ -1,4 +1,5 @@
 "use client"
+import StoreStrip from './store-strip'
 import React, { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -8,7 +9,6 @@ import { useSidebar } from '../store/use-sidebar'
 import { useProductStore } from '../store/use-product'
 import { useCompareStore } from '../store/use-compare'
 import { useFavoritesStore } from '../store/use-favorites'
-import { HOURS_TEXT } from '@/lib/site-hours'
 import { TELEGRAM_CONTACT_URL } from '@/lib/site-links'
 import useSections from '@/lib/use-sections'
 import { sectionName, sectionHidden } from '@/lib/sections'
@@ -55,21 +55,8 @@ const Header = () => {
                     <span>Со 2 января — по обычному графику</span>
                 </aside>
             )}
-            <div className="topinfo">
-                <div className="wrap">
-                    <span style={{ display: 'flex', gap: '6px 24px', flexWrap: 'wrap' }}>
-                    <Link className="addr-link" href="https://yandex.ru/maps/2/saint-petersburg/?pt=30.391443,59.861169&z=17&l=map" target="_blank" rel="noopener" title="Открыть на карте">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" /></svg>
-                        Санкт-Петербург · Бухарестская 94к1 · м. Проспект Славы
-                    </Link>
-                    {!holiday && <span className="top-hours">{HOURS_TEXT}</span>}
-                    </span>
-                    <span style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
-                        <span>Купите сейчас — платите потом · Халва 0-0-36</span>
-                        <Link className="top-link" href="/delivery">Доставка по СПб и России</Link>
-                    </span>
-                </div>
-            </div>
+            {/* in the holidays the banner above says the hours: the strip does not repeat the usual ones */}
+            <StoreStrip hideHours={holiday} />
 
             <header className="site">
                 <div className="wrap">

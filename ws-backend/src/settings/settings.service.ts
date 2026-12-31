@@ -8,9 +8,9 @@ export class SettingsService {
 
   constructor(private prisma: PrismaService) { }
 
-  async get<T = any>(key: string, fallback: T = null as any): Promise<T> {
+  async get<T = any>(key: string, fallback: T = null as any, fresh = false): Promise<T> {
     const hit = this.cache.get(key);
-    if (hit && Date.now() - hit.at < 15_000) return hit.value;
+    if (!fresh && hit && Date.now() - hit.at < 15_000) return hit.value;
     const row = await this.prisma.siteSetting.findUnique({ where: { key } });
     const value = row ? (row.value as any) : fallback;
     this.cache.set(key, { at: Date.now(), value });

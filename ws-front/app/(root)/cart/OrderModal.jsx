@@ -19,6 +19,7 @@ import { axiosClient } from "@/http/axios";
 import { useProductStore } from "@/components/store/use-product";
 import { useRouter } from "next/navigation";
 import { useOrder } from "@/components/store/use-order";
+import PickupChoice, { usePickupPoint } from '@/components/shared/pickup-choice'
 import { useState } from "react";
 import { styles } from "@/components/helpers/helpers";
 import { CheckCircle2 } from "lucide-react";
@@ -58,6 +59,7 @@ export function OrderModal() {
   const { isOpen, close, deltype } = useOrder();
   const { selectedProducts, clearAll } = useProductStore();
   const router = useRouter();
+  const pickup = usePickupPoint()
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm({
@@ -85,7 +87,7 @@ export function OrderModal() {
     const isPhoneValid = /^\+7\d{10}$/.test(values.phone || "");
     
     // Проверка адреса (только если выбран способ доставки)
-    let isAddressValid = true;
+    let isAddressValid = values.deliveryType !== "pickup" || Boolean(pickup);
     if (values.deliveryType === "delivery") {
       isAddressValid = values.address?.trim().length >= 1;
     }
@@ -132,7 +134,7 @@ export function OrderModal() {
         fio: values.fio,
         email: values.email,
         phone: values.phone,
-        address: values.deliveryType === "delivery" ? values.address : "Самовывоз",
+        address: values.deliveryType === "delivery" ? values.address : `Самовывоз — ${pickup.address}`,
         // Variant ma'lumotlarini ham yuborish
         variantDetails: formattedProducts.map(item => ({
           productTitle: item.product?.title,
@@ -301,9 +303,10 @@ export function OrderModal() {
 
           {watchDeliveryType === "pickup" && (
             <div className="p-3 bg-gray-50 rounded-md text-sm">
-              <p className="font-medium">Самовывоз:</p>
+              <p className="font-medium">Самовывоз</p>
+              <PickupChoice />
               <p className="text-gray-600 mt-1">
-                Адрес: Санкт-Петербург, Бухарестская 94к1<br />
+
                 Телефон для справок: +7 (967) 536-89-03
               </p>
             </div>

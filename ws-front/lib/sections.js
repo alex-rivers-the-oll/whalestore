@@ -1,4 +1,4 @@
-import { ASUB } from './accessories-data'
+import { ASUB } from './accessories-data.js'
 
 // «Разделы и подгруппы» from the admin (ws-b /sections/public): names, order, visibility and tabs of the catalog sections.
 // The site keeps working on the built-in names while the API is not reachable.

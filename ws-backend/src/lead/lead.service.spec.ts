@@ -308,3 +308,28 @@ describe('LeadService.retryFailed — leads Telegram did not take are sent again
     expect(tg.send).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('LeadService.create — pickup end to end with a local database stub', () => {
+  const point = { id: 'nevsky', address: 'Невский проспект, д. 150', active: true };
+  const make = () => {
+    const input = order({ address: 'old address' });
+    Object.assign(input.payload, { deltype: 'pickup', pickupId: point.id, pickupAddress: point.address });
+    return input;
+  };
+
+  it('stores the chosen address in the payload and the manager delivery row', async () => {
+    const { svc, state, settings } = setup();
+    settings.get.mockResolvedValueOnce({ points: [point] });
+    await svc.create(make(), 'local-pickup');
+    expect(state.leads[0].payload).toMatchObject({ pickupId: point.id, pickupAddress: point.address });
+    expect(state.leads[0].rows).toContainEqual({ k: 'Получение', v: 'Самовывоз — ' + point.address });
+  });
+
+  it.each([{ active: false }, { address: 'Новый адрес' }])('rejects a stale choice before redeeming promos or saving orders %j', async patch => {
+    const { svc, state, settings } = setup();
+    settings.get.mockResolvedValueOnce({ points: [{ ...point, ...patch }] });
+    await expect(svc.create({ ...make(), promoCode: 'SALE10' }, 'local-stale')).rejects.toThrow('Условия самовывоза');
+    expect(state.leads).toHaveLength(0);
+    expect(state.promoUsed).toBe(0);
+  });
+});

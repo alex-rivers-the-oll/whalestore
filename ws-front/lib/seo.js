@@ -93,7 +93,7 @@ export const productDescription = (product = {}, name = '') => {
   if (short) return cutDescription(short)
   const fromText = cutDescription(product.description || '')
   if (fromText.length >= 70) return fromText
-  return `${name}: оригинал, гарантия 1 год, трейд-ин и рассрочка 0-0-36. Самовывоз сегодня на Бухарестской 94к1 или доставка по СПб и России.`
+  return `${name}: оригинал, гарантия 1 год, трейд-ин и рассрочка 0-0-36. Самовывоз из магазина или доставка по СПб и России.`
 }
 
 // ---------- schema.org (JSON-LD) ----------

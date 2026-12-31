@@ -1,3 +1,4 @@
+import StoresProvider from '@/components/shared/stores-provider'
 import dynamic from 'next/dynamic';
 import '../site.css';
 
@@ -5,7 +6,8 @@ import Header from "@/components/shared/header";
 import Footer from "@/components/shared/footer";
 import { Toaster } from "@/components/ui/sonner";
 import StickBtn from "@/components/shared/btns";
-import { OPENING_HOURS_SCHEMA } from "@/lib/site-hours";
+import { readStores } from '@/lib/store-server'
+import { storeSchema } from '@/lib/store-config.mjs'
 import { SITE_URL, withSeo, ldJson } from "@/lib/seo";
 import { SHOW_SEO_CODES } from "@/lib/seo-codes";
 
@@ -32,14 +34,14 @@ const baseMeta = {
 
 export const metadata = { metadataBase: new URL(SITE_URL), ...withSeo(baseMeta, "/") }
 
-export default function RootLayout({
+export default async function RootLayout({
     children,
 }) {
     // the shop as a place on the map: same address, phone, hours and accounts as the header / footer / contacts page
-    const jsonLd = {
+    const stores = await readStores()
+    const jsonLd = storeSchema(stores.points, SITE_URL, {
         "@context": "https://schema.org",
         "@type": "ElectronicsStore",
-        "@id": `${SITE_URL}/#store`,
         "name": "Whale Store",
         "alternateName": ["Вэйл Стор", "Whale store"],
         "url": SITE_URL,
@@ -47,21 +49,12 @@ export default function RootLayout({
         "image": `${SITE_URL}/og-image.png`,
         "telephone": "+79675368903",
         "email": "whalestorespb@yandex.ru",
-        "openingHours": OPENING_HOURS_SCHEMA,
-        "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "ул. Бухарестская, д. 94, корп. 1",
-            "addressLocality": "Санкт-Петербург",
-            "addressCountry": "RU"
-        },
-        "geo": { "@type": "GeoCoordinates", "latitude": 59.861169, "longitude": 30.391443 },
-        "hasMap": "https://yandex.ru/maps/2/saint-petersburg/?pt=30.391443,59.861169&z=17&l=map",
         "sameAs": [
             "https://t.me/whalestoreru",
             "https://vk.com/whalestoreru",
             "https://www.avito.ru/brands/i239533097"
         ]
-    };
+    });
 
     return (
         <div>
@@ -70,6 +63,7 @@ export default function RootLayout({
                 dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }}
             />
             <div className="antialiased min-h-screen flex flex-col">
+                <StoresProvider initial={stores}>
                 <Header />
                 
                 <main>{children}</main>
@@ -80,6 +74,7 @@ export default function RootLayout({
                 <HashScroll />
                 <DeferredUi />
                 <SiteNotices />
+                </StoresProvider>
 
                 <Toaster
                     position="bottom-center"

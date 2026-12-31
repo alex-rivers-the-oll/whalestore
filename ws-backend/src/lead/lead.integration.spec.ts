@@ -11,6 +11,7 @@ import { StaffGuard } from 'src/staff/staff.guard';
 import { CrmService } from 'src/crm/crm.service';
 import { PromoController } from 'src/marketing/marketing.controller';
 import { MarketingService } from 'src/marketing/marketing.service';
+import { resetRateLimits } from 'src/common/rate-limit';
 import { PrismaService } from 'src/prisma.service';
 import { SettingsService } from 'src/settings/settings.service';
 import { LeadController } from './lead.controller';
@@ -43,6 +44,9 @@ d('POST /api/lead — full server path on a real database', () => {
     leads: await prisma.lead.count(),
     promoUsed: (await prisma.promo.findUnique({ where: { code: 'SALE10' } }))!.used,
   });
+
+  // Each test has its own customer scenario. Keep limits active within a scenario.
+  beforeEach(() => resetRateLimits());
 
   beforeAll(async () => {
     tg = http.createServer((req, res) => {
@@ -206,5 +210,23 @@ d('POST /api/lead — full server path on a real database', () => {
     const before = await prisma.lead.count();
     expect((await post({ ...order(), website: 'http://spam' }).expect(201)).body).toEqual({ ok: true });
     expect(await prisma.lead.count()).toBe(before);
+  });
+
+  it('Nevsky pickup reaches CRM and Telegram, closing it prevents a second order', async () => {
+    const address = 'Невский проспект, д. 150';
+    const settings = app.get(SettingsService);
+    const store = { id: 'nevsky', address, active: true };
+    const body = order();
+    Object.assign(body.payload, { pickupId: store.id, pickupAddress: address });
+    await settings.set('stores', { points: [store] });
+    const res = await post(body).expect(201);
+    expect(await crm.order(res.body.id)).toMatchObject({ dlv: 'Самовывоз — ' + address });
+    expect(telegram[telegram.length - 1]).toContain(address);
+    const before = await snapshot();
+    const sent = telegram.length;
+    await settings.set('stores', { points: [{ ...store, active: false }] });
+    await post(body).expect(400);
+    expect(await snapshot()).toEqual(before);
+    expect(telegram).toHaveLength(sent);
   });
 });

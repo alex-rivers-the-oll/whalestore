@@ -3,7 +3,9 @@
 // Текст правится в админке (настройка «pickup», раздел «Тексты и контакты»); пока её нет — значения ниже.
 import useSiteSetting from '@/lib/use-site-setting'
 import { TELEGRAM_CONTACT_URL } from '@/lib/site-links'
-import { MapPin, Phone, Send, Store } from 'lucide-react'
+import { useStores } from '@/components/shared/stores-provider'
+import PickupChoice from './pickup-choice'
+import { Phone, Send, Store } from 'lucide-react'
 import './pickup-note.css'
 
 export const PICKUP_DEFAULT = {
@@ -11,8 +13,6 @@ export const PICKUP_DEFAULT = {
   title: 'Как забрать в магазине',
   text: 'Оформите заказ на сайте или позвоните перед выездом — проверим наличие и забронируем товар до вашего приезда.',
   phone: '+7 (967) 536-89-03',
-  address: 'Бухарестская 94к1',
-  hours: '11:00–21:00',
 }
 
 const usePickup = () => ({ ...PICKUP_DEFAULT, ...(useSiteSetting('pickup', PICKUP_DEFAULT) || {}) })
@@ -23,7 +23,9 @@ const LEGACY_PICKUP_TEXT = 'Оформите заказ на сайте или �
 
 export function PickupBox({ isUsed, telegramProduct }) {
   const p = usePickup()
+  const { count } = useStores()
   if (!p.on) return null
+  if (!count) return <PickupChoice />
   const title = !isUsed && p.title === PICKUP_DEFAULT.title ? NEW_PICKUP_TITLE : p.title
   const text = !isUsed && [PICKUP_DEFAULT.text, LEGACY_PICKUP_TEXT].includes(p.text) ? NEW_PICKUP_TEXT : p.text
   const tel = String(p.phone || '').replace(/[^\d+]/g, '')
@@ -43,7 +45,7 @@ export function PickupBox({ isUsed, telegramProduct }) {
             {!isUsed && <a className="btn btn-white pk-telegram" href={telegramHref} target="_blank" rel="noopener"><Send size={16} aria-hidden="true" />Telegram</a>}
           </div>
         )}
-        {p.address && <p className="pk-address"><MapPin size={15} aria-hidden="true" /><span>{p.address}{p.hours ? `, ${p.hours}` : ''}</span></p>}
+        <PickupChoice />
       </div>
     </aside>
   )
