@@ -107,8 +107,10 @@ export const useProductStore = create((set, get) => {
       let updatedProducts
 
       if (productIndex !== -1) {
+        // the line already in the cart takes the product as it is now: its price may have changed since it was added
         updatedProducts = [...currentProducts]
-        updatedProducts[productIndex].count += 1
+        const old = updatedProducts[productIndex]
+        updatedProducts[productIndex] = { ...old, product, selectedVariant, selectedSimtype, count: (old.count || 0) + 1 }
       } else {
         updatedProducts = [...currentProducts, {
           product,
@@ -245,7 +247,7 @@ export const useProductStore = create((set, get) => {
 
       if (productIndex !== -1) {
         updatedProducts = [...currentProducts]
-        updatedProducts[productIndex].count = count
+        updatedProducts[productIndex] = { ...updatedProducts[productIndex], product, selectedVariant, count }
       } else {
         updatedProducts = [...currentProducts, {
           product,

@@ -18,6 +18,7 @@ import { usePromoStore } from '@/components/store/use-promo'
 import { AccThumb } from '@/components/shared/acc-art'
 import { linePrice, rub, halvaMonthly, plural, lineLabel, lineImage, deviceSum, isPhoneOrTablet, servicesFor } from '@/lib/cart-utils'
 import { cleanTitle } from '@/lib/titles'
+import { refreshCartLines } from '@/lib/refresh-cart'
 
 const WRENCH = (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.4-.6-.6-2.4z" /></svg>
@@ -31,7 +32,7 @@ const X = (
 
 const CartPage = () => {
     const router = useRouter()
-    const { selectedProducts, incLine, decLine, removeLine } = useProductStore()
+    const { selectedProducts, incLine, decLine, removeLine, replaceLines } = useProductStore()
     const svcSelected = useServicesStore(s => s.selected)
     const toggleSvc = useServicesStore(s => s.toggle)
     const removeSvc = useServicesStore(s => s.remove)
@@ -42,6 +43,21 @@ const CartPage = () => {
     const SVC = useSvcList()
     const DLV = useDlvMap()
     useEffect(() => setMounted(true), [])
+
+    // the cart is kept in the browser: prices of lines added days ago are refreshed from the shop when the cart opens
+    const [priceNote, setPriceNote] = useState('')
+    const refreshed = React.useRef(false)
+    useEffect(() => {
+        if (!mounted || refreshed.current || !selectedProducts.length) return
+        refreshed.current = true
+        refreshCartLines(useProductStore.getState().selectedProducts).then(r => {
+            if (r.changes.length) replaceLines(r.lines)
+            const parts = []
+            if (r.changes.length) parts.push(`Цены обновились: ${r.changes.map(c => `${cleanTitle(c.title)} ${rub(c.from)} → ${rub(c.to)}`).join('; ')}.`)
+            if (r.problems.length) parts.push(`Нет в наличии: ${r.problems.map(p => cleanTitle(p.title)).join(', ')}.`)
+            setPriceNote(parts.join(' '))
+        }).catch(() => { })
+    }, [mounted, selectedProducts.length]) // eslint-disable-line
 
     const lines = mounted ? selectedProducts : []
     const count = lines.reduce((a, l) => a + (l.count || 0), 0)
@@ -117,6 +133,7 @@ const CartPage = () => {
             <div className="wrap page-body">
                 <div className="cart-layout">
                     <div className="cart-items">
+                        {priceNote && <p className="fine" role="status" style={{ color: '#B3261E', margin: 0 }}>{priceNote}</p>}
                         {lines.map((l, i) => {
                             const p = l.product
                             const pr = linePrice(l)
